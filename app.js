@@ -558,9 +558,9 @@ function renderHome() {
 
 function renderReviews() {
   const reviews = getDueReviews();
-  els.reviewHeading.textContent = reviews.length > 0 ? `Powtórki na dziś (${reviews.length})` : "Powtórki na dziś";
+  els.reviewHeading.textContent = reviews.length > 0 ? `Powtórki (${reviews.length})` : "Powtórki";
   if (reviews.length === 0) {
-    els.reviewCard.innerHTML = `<p class="empty-note">Brak powtórek na dziś. Możesz robić nowe zadania.</p>`;
+    els.reviewCard.innerHTML = `<p class="empty-note">Brak powtórek. Możesz robić nowe zadania.</p>`;
     return;
   }
   const r = reviews[0];
@@ -598,7 +598,10 @@ function renderReviews() {
 
 function renderNewSuggestion() {
   const suggestion = getSuggestion();
-  els.focusHeading.textContent = "Nowe zadanie";
+  const reviewsLeft = getDueReviews().length;
+  const blocked = reviewsLeft > 0;  // new problems wait until reviews are done
+  els.suggestCard.classList.toggle("locked-by-reviews", blocked);
+  els.focusHeading.textContent = blocked ? `Nowe zadanie — najpierw powtórki (${reviewsLeft})` : "Nowe zadanie";
 
   if (!suggestion) {
     els.suggestCard.innerHTML = `<p class="empty-note">Wszystkie zadania ze wszystkich 41 patternów zaliczone. 🎉</p>`;
@@ -619,10 +622,13 @@ function renderNewSuggestion() {
       <h3 class="suggest-title">Przerób w Anki dział ${pattern.id}: Intro, Easy, Medium, Hard</h3>
       <p class="warn-line">${status}</p>
       <div class="suggest-actions">
-        <button class="btn" id="unlockPatternBtn">Odblokuj ręcznie</button>
+        <button class="btn" id="unlockPatternBtn" ${blocked ? "disabled" : ""}>Odblokuj ręcznie</button>
       </div>
     `;
     document.getElementById("unlockPatternBtn").addEventListener("click", () => {
+      if (blocked) {
+        return;
+      }
       unlockPattern(pattern.id);
       renderAll();
     });
@@ -637,10 +643,12 @@ function renderNewSuggestion() {
     </div>
     <h3 class="suggest-title">${p.title}</h3>
     <div class="suggest-actions">
-      <button class="btn" id="startSuggestedBtn">Start (${TIMER_MIN[p.difficulty]} min)</button>
+      <button class="btn${blocked ? "" : " primary"}" id="startSuggestedBtn" ${blocked ? "disabled" : ""}>Start (${TIMER_MIN[p.difficulty]} min)</button>
     </div>
   `;
-  document.getElementById("startSuggestedBtn").addEventListener("click", () => openSession(p.slug));
+  if (!blocked) {
+    document.getElementById("startSuggestedBtn").addEventListener("click", () => openSession(p.slug));
+  }
 }
 
 function statusChipFor(slug) {

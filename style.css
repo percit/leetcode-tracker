@@ -451,3 +451,11 @@ textarea.code-input {
 
 .sync-status { font-size: 12px; opacity: .7; margin-left: auto; padding-left: 12px; white-space: nowrap; }
 .sync-status.err { color: #e5534b; opacity: 1; }
+
+/* New problem is locked until today's reviews are done */
+.suggest-card.locked-by-reviews {
+  border-color: var(--border, rgba(127, 127, 127, 0.3));
+  opacity: 0.45;
+  filter: grayscale(1);
+}
+.suggest-card.locked-by-reviews .btn { pointer-events: none; }
