@@ -429,37 +429,6 @@ function getDueReviews() {
   return out;
 }
 
-// The single most important thing to do right now: the most overdue review
-// if anything is due, otherwise the adaptive "next new problem" suggestion.
-function getFocusItem() {
-  const reviews = getDueReviews();
-  if (reviews.length > 0) {
-    const r = reviews[0];
-    return {
-      type: "review",
-      slug: r.slug,
-      title: r.title,
-      url: r.url,
-      difficulty: r.difficulty,
-      patternName: r.patternName,
-      overdueDays: r.overdueDays,
-      queueCount: reviews.length,
-    };
-  }
-  const suggestion = getSuggestion();
-  if (!suggestion) return null;
-  if (suggestion.locked) return { type: "locked", patternId: suggestion.pattern.id, patternName: suggestion.pattern.name };
-  return {
-    type: "new",
-    slug: suggestion.problem.slug,
-    title: suggestion.problem.title,
-    url: suggestion.problem.url,
-    difficulty: suggestion.problem.difficulty,
-    patternName: suggestion.pattern.name,
-    queueCount: 0,
-  };
-}
-
 function overallStats() {
   let solved = 0;
   let total = 0;
@@ -509,6 +478,9 @@ const els = {
   viewHome: document.getElementById("viewHome"),
   viewBrowse: document.getElementById("viewBrowse"),
   viewSession: document.getElementById("viewSession"),
+  reviewHeading: document.getElementById("reviewHeading"),
+  reviewCard: document.getElementById("reviewCard"),
+  nextReviewBtn: document.getElementById("nextReviewBtn"),
   focusHeading: document.getElementById("focusHeading"),
   suggestCard: document.getElementById("suggestCard"),
   patternList: document.getElementById("patternList"),
@@ -576,54 +548,99 @@ function showMainView(name) {
   [...els.nav.children].forEach((b) => b.classList.toggle("active", b.dataset.view === name));
 }
 
+// Home has two independent parts: today's reviews (problems done at least
+// once) on top, so you can start the day with them, and the next new problem
+// below, for later.
 function renderHome() {
-  const focus = getFocusItem();
+  renderReviews();
+  renderNewSuggestion();
+}
 
-  if (!focus) {
-    els.focusHeading.textContent = "Gotowe";
-    els.suggestCard.innerHTML = `<p class="empty-note">Wszystkie zadania Easy/Medium ze wszystkich 41 patternów zaliczone. 🎉 Czas na Hard albo powtórki.</p>`;
+function renderReviews() {
+  const reviews = getDueReviews();
+  els.reviewHeading.textContent = reviews.length > 0 ? `Powtórki na dziś (${reviews.length})` : "Powtórki na dziś";
+  if (reviews.length === 0) {
+    els.reviewCard.innerHTML = `<p class="empty-note">Brak powtórek na dziś. Możesz robić nowe zadania.</p>`;
+    return;
+  }
+  const r = reviews[0];
+  const dueLabel = (x) => (x.overdueDays === 0 ? "dziś" : x.overdueDays + "d spóźnione");
+  const rest = reviews
+    .slice(1)
+    .map(
+      (x) => `
+        <div class="problem-row" data-slug="${x.slug}">
+          <span class="problem-left">
+            <span class="diff-tag ${x.difficulty}">${x.difficulty[0]}</span>
+            <span class="problem-title">${x.title}</span>
+          </span>
+          <span class="status-chip ${x.overdueDays > 3 ? "overdue" : "due"}">${dueLabel(x)}</span>
+        </div>`
+    )
+    .join("");
+  els.reviewCard.innerHTML = `
+    <div class="suggest-top">
+      <span class="pattern-tag">${r.patternName}</span>
+      <span class="diff-tag ${r.difficulty}">${r.difficulty}</span>
+      <span class="diff-tag Hard">${dueLabel(r)}</span>
+    </div>
+    <h3 class="suggest-title">${r.title}</h3>
+    <div class="suggest-actions">
+      <button class="btn primary" id="startReviewBtn">Start powtórki (${TIMER_MIN[r.difficulty]} min)</button>
+    </div>
+    ${rest ? `<div class="problem-list">${rest}</div>` : ""}
+  `;
+  document.getElementById("startReviewBtn").addEventListener("click", () => openSession(r.slug));
+  els.reviewCard.querySelectorAll(".problem-row").forEach((row) => {
+    row.addEventListener("click", () => openSession(row.dataset.slug));
+  });
+}
+
+function renderNewSuggestion() {
+  const suggestion = getSuggestion();
+  els.focusHeading.textContent = "Nowe zadanie";
+
+  if (!suggestion) {
+    els.suggestCard.innerHTML = `<p class="empty-note">Wszystkie zadania ze wszystkich 41 patternów zaliczone. 🎉</p>`;
     return;
   }
 
-  if (focus.type === "locked") {
-    const left = ankiLeft[focus.patternId];
+  if (suggestion.locked) {
+    const pattern = suggestion.pattern;
+    const left = ankiLeft[pattern.id];
     const status = !serverAvailable
       ? "Stan Anki sprawdzam tylko lokalnie (python3 server.py) — tutaj odblokuj ręcznie."
       : !ankiReachable
         ? "Anki nie odpowiada — uruchom Anki i odśwież stronę."
         : `Zostało ${left} nowych kart w Anki.`;
-    els.focusHeading.textContent = "Najpierw Anki";
+    els.focusHeading.textContent = "Nowe zadanie — najpierw Anki";
     els.suggestCard.innerHTML = `
-      <div class="suggest-top"><span class="pattern-tag">${focus.patternId}. ${focus.patternName}</span></div>
-      <h3 class="suggest-title">Przerób w Anki dział ${focus.patternId}: Intro, Easy, Medium, Hard</h3>
+      <div class="suggest-top"><span class="pattern-tag">${pattern.id}. ${pattern.name}</span></div>
+      <h3 class="suggest-title">Przerób w Anki dział ${pattern.id}: Intro, Easy, Medium, Hard</h3>
       <p class="warn-line">${status}</p>
       <div class="suggest-actions">
         <button class="btn" id="unlockPatternBtn">Odblokuj ręcznie</button>
       </div>
     `;
     document.getElementById("unlockPatternBtn").addEventListener("click", () => {
-      unlockPattern(focus.patternId);
+      unlockPattern(pattern.id);
       renderAll();
     });
     return;
   }
 
-  const isReview = focus.type === "review";
-  els.focusHeading.textContent = isReview ? "Zaległa powtórka" : "Następne zadanie";
-
+  const p = suggestion.problem;
   els.suggestCard.innerHTML = `
     <div class="suggest-top">
-      <span class="pattern-tag">${focus.patternName}</span>
-      <span class="diff-tag ${focus.difficulty}">${focus.difficulty}</span>
-      ${isReview ? `<span class="diff-tag Hard">${focus.overdueDays === 0 ? "dziś" : focus.overdueDays + "d spóźnione"}</span>` : ""}
+      <span class="pattern-tag">${suggestion.pattern.name}</span>
+      <span class="diff-tag ${p.difficulty}">${p.difficulty}</span>
     </div>
-    <h3 class="suggest-title">${focus.title}</h3>
+    <h3 class="suggest-title">${p.title}</h3>
     <div class="suggest-actions">
-      <button class="btn primary" id="startSuggestedBtn">Start (${TIMER_MIN[focus.difficulty]} min)</button>
+      <button class="btn" id="startSuggestedBtn">Start (${TIMER_MIN[p.difficulty]} min)</button>
     </div>
-    ${isReview && focus.queueCount > 1 ? `<p class="warn-line">+ ${focus.queueCount - 1} kolejnych w kolejce — po zapisaniu wyniku zobaczysz następne.</p>` : ""}
   `;
-  document.getElementById("startSuggestedBtn").addEventListener("click", () => openSession(focus.slug));
+  document.getElementById("startSuggestedBtn").addEventListener("click", () => openSession(p.slug));
 }
 
 function statusChipFor(slug) {
@@ -782,6 +799,7 @@ function openSession(slug, opts = {}) {
   els.finishBtn.hidden = false;
   els.savedNote.hidden = true;
   els.postAttemptBlock.hidden = true;
+  els.nextReviewBtn.hidden = true;
   els.notesInput.value = "";
   els.codeInput.value = "";
   [...els.outcomeRow.children].forEach((b) => b.classList.remove("selected", "clean", "struggled", "failed"));
@@ -897,6 +915,16 @@ els.saveAttemptBtn.addEventListener("click", () => {
   els.savedNote.hidden = false;
   els.postAttemptBlock.hidden = false;
   renderAttemptsLog(p);
+  // Review flow: jump straight to the next due review, no new problems.
+  els.nextReviewBtn.hidden = getDueReviews().length === 0;
+});
+
+els.nextReviewBtn.addEventListener("click", () => {
+  const reviews = getDueReviews();
+  if (reviews.length > 0) {
+    stopTimer();
+    openSession(reviews[0].slug);
+  }
 });
 
 els.backBtn.addEventListener("click", () => {

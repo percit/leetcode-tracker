@@ -24,7 +24,9 @@
 
     <!-- HOME VIEW -->
     <section id="viewHome">
-      <h2 class="section-title" id="focusHeading">Następne zadanie</h2>
+      <h2 class="section-title" id="reviewHeading">Powtórki na dziś</h2>
+      <div class="card suggest-card" id="reviewCard"></div>
+      <h2 class="section-title" id="focusHeading">Nowe zadanie</h2>
       <div class="card suggest-card" id="suggestCard"></div>
     </section>
 
@@ -86,6 +88,7 @@
 
       <button class="btn primary" id="finishBtn">Zakończyłem — zapisz wynik</button>
       <p class="empty-note" id="savedNote" hidden>Zapisano. Historia prób i idealne rozwiązanie poniżej.</p>
+      <button class="btn primary" id="nextReviewBtn" hidden>Następna powtórka →</button>
 
       <div id="outcomeForm" hidden>
         <div class="field-label">Jak poszło?</div>
