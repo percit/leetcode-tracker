@@ -2,8 +2,8 @@
   "progress": {
     "two-sum": {
       "personalDifficulty": "easy",
-      "box": 1,
-      "due": "2026-12-18",
+      "box": 2,
+      "due": "2027-01-04",
       "attempts": [
         {
           "date": "2026-11-24",
@@ -25,6 +25,13 @@
           "timeSec": null,
           "note": "nie bylem pewien co do find czy count, ale rozwiazalem bez patrzenia na rozwiazanie - tylko odpalilem cpp reference i zobaczylem count w dokumentacji",
           "code": "class Solution {\npublic:\n    vector<int> twoSum(vector<int>& nums, int target) {\n        //\n        //do mapy ladujemy te elementy usuniete\n        unordered_map<int,int> seen;\n        for(int i = 0; i < nums.size(); i++ ){\n            int looking = target - nums[i]; \n            if(seen.count(looking) != 0){\n                return {seen[looking], i};\n            }\n            seen[nums[i]] = i;\n        }   \n        return {};\n    }\n};"
+        },
+        {
+          "date": "2026-12-31",
+          "outcome": "clean",
+          "timeSec": null,
+          "note": "",
+          "code": "class Solution {\npublic:\n    vector<int> twoSum(vector<int>& nums, int target) {\n        unordered_map<int, int> seen;\n        for(int i = 0; i< nums.size(); i++){\n            int looking = target - nums[i];\n            if(seen.count(looking)) {\n                return {i, seen[looking]};\n            }\n            seen[nums[i]] = i;\n        }\n        return {};\n    }\n};"
         }
       ],
       "idealSolution": "vector<int> twoSum(vector<int>& nums, int target) {\n        unordered_map<int, int> seen;\n        for(int i = 0; i < (int)nums.size(); i++) {\n            const int need = target - nums[i];\n            if(seen.count(need)) {\n                return {seen[need], i};\n            }\n            seen[nums[i]] = i;\n        }\n        return {};\n    }",
