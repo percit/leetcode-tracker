@@ -63,7 +63,7 @@
     "valid-anagram": {
       "personalDifficulty": "easy",
       "box": 1,
-      "due": "2026-11-27",
+      "due": "2027-01-02",
       "attempts": [
         {
           "date": "2026-11-24",
@@ -78,6 +78,13 @@
           "timeSec": null,
           "note": "",
           "code": null
+        },
+        {
+          "date": "2026-12-31",
+          "outcome": "struggled",
+          "timeSec": null,
+          "note": "- dalem 'a' - s[i] zamiast na odwrot\n- w drugim loopie chcialem iterowac po stringu (ktory moze byc turbo dlugi, a moja tablica ma tylko 26 znakow\n- nie bylem pewien 100% syntaxu tworzenia tablicy, natomiast dobrze napisalem first try",
+          "code": "class Solution {\npublic:\n    bool isAnagram(string s, string t) {\n        //jak to sa 26 znakow to wystarczy tablica\n        //s dodajesz, t usuwasz\n        //na koncu ponownie przegladasz czy wszystko jest zerem\n        if(s.size() != t.size()) return false;\n        int seen[26] = {0};\n        for(int i = 0; i < s.size();i++) {\n            seen[s[i] - 'a']++;\n            seen[t[i] - 'a']--;\n        }\n        for(int i = 0; i < 26;i++) {\n            if(seen[i] != 0) {\n                return false;\n            }\n        }\n        return true;\n    }\n};"
         }
       ],
       "idealSolution": null,
