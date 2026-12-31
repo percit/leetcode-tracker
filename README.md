@@ -10,10 +10,9 @@ are filtered out for now — Easy/Medium only.
 
 ## How it works
 
-- **Adaptive progression per pattern**: solve a few Easy problems in a
-  pattern (default: 3) and Medium unlocks — you don't have to clear every
-  Easy first. Solve a couple of Medium cleanly (default: 2) and the app moves
-  you to the next pattern, skipping whatever's left in this one.
+- **Full progression per pattern, no skipping**: every Easy in a pattern
+  first, then every Medium, then the next pattern. Volume until the mistakes
+  stop — failed or slow attempts come back through spaced repetition below.
 - **Anki gate**: a pattern stays locked (🔒) until its Anki cards — deck
   `2. LeetCode Patterns::NN …` (Intro, Easy, Medium, Hard) — have all been seen at
   least once (suspended cards don't count). `server.py` asks AnkiConnect on

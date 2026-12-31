@@ -3,8 +3,8 @@
  * Patterns" list: https://github.com/Automedon/ultimate-leetcode-patterns).
  */
 
-const EASY_UNLOCK_MEDIUM = 3; // solve this many Easy in a pattern before Medium is suggested
-const MEDIUM_ADVANCE_NEXT = 2; // solve this many Medium before moving on to the next pattern
+// Progression: every Easy in a pattern, then every Medium, then the next pattern.
+// No skipping (2026-12-30): volume until mistakes stop, like matura practice.
 const TIMER_MIN = { Easy: 30, Medium: 45 };
 const BOX_INTERVAL_DAYS = [1, 2, 4, 8, 16, 30]; // Leitner box -> days until due again
 
@@ -398,14 +398,14 @@ function getSuggestion() {
     const stats = patternStats(pattern);
 
     const nextEasy = pattern.problems.find((p) => p.difficulty === "Easy" && !hasAnyAttempt(p.slug));
-    if (stats.easySolved < EASY_UNLOCK_MEDIUM && nextEasy) {
+    if (nextEasy) {
       return { problem: nextEasy, pattern };
     }
     const nextMedium = pattern.problems.find((p) => p.difficulty === "Medium" && !hasAnyAttempt(p.slug));
-    if (stats.medSolved < MEDIUM_ADVANCE_NEXT && nextMedium) {
+    if (nextMedium) {
       return { problem: nextMedium, pattern };
     }
-    // This pattern is either cleared or exhausted in scope — move to the next one.
+    // Every problem in this pattern has been attempted — move to the next one.
     id += 1;
     if (id > PATTERNS.length) return null;
     saveActivePattern(id);
