@@ -660,7 +660,9 @@ function statusChipFor(slug) {
     const overdue = daysBetween(p.due, today);
     return overdue > 3 ? { cls: "overdue", label: overdue + "d spóźnione" } : { cls: "due", label: "do powtórki" };
   }
-  return { cls: "new", label: "w trakcie" };
+  // Solved, waiting for the next review: show when it comes back (e.g. "powtórka 4.01").
+  const [, mm, dd] = p.due.split("-");
+  return { cls: "new", label: `powtórka ${Number(dd)}.${mm}` };
 }
 
 function renderCustomList() {
