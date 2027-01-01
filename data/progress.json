@@ -103,6 +103,20 @@
           "code": "vector<vector<string>> groupAnagrams(vector<string>& strs) {\n        unordered_map<string, vector<string>> groups;\n        //klucz to posortowany array, <vector tych anagramow>\n        for (const string& str: strs) {\n            auto key = str;\n            sort(key.begin(), key.end());\n            groups[key].push_back(str);\n        }\n        vector<vector<string>> res;\n        for(auto& [key, words]: groups) {\n            res.push_back(words);\n        }\n        return res;\n    }"
         }
       ]
+    },
+    "isomorphic-strings": {
+      "personalDifficulty": "medium",
+      "box": 0,
+      "due": "2027-01-02",
+      "attempts": [
+        {
+          "date": "2027-01-01",
+          "outcome": "struggled",
+          "timeSec": null,
+          "note": "- sam wymyslilem rozwiazanie natomiast myslalem zeby uzyc 1 mapy zamiast dwoch\n- ogolnie sam od zera wymyslilem ale chwile sie glowilem",
+          "code": "class Solution {\npublic:\n    bool isIsomorphic(string s, string t) {\n        if(s.size() != t.size()) return false;\n        unordered_map<int, int> map_s;\n        unordered_map<int, int> map_t;\n        for(int i = 0; i < s.size(); i++) {\n            if((map_s.count(t[i]) != 0 && map_s[t[i]] != s[i]) ||\n             (map_t.count(s[i]) != 0 && map_t[s[i]] != t[i])) {\n                return false;\n            }\n            map_s[t[i]] = s[i];\n            map_t[s[i]] = t[i]; \n        }\n        return true;\n    }\n};"
+        }
+      ]
     }
   },
   "customProblems": [],
