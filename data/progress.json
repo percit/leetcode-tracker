@@ -145,6 +145,20 @@
           "code": "class Solution {\npublic:\n    bool canConstruct(string ransomNote, string magazine) {\n        if(magazine.size() < ransomNote.size()) return false;\n        int seen[26] = {0};\n        for(auto i : magazine) {\n            seen[i - 'a']++;\n        }\n        for(int i = 0; i < ransomNote.size(); i++) {\n            seen[ransomNote[i] - 'a']--;\n            if(seen[ransomNote[i] - 'a'] < 0) return false;\n        }\n        return true;\n    }\n};"
         }
       ]
+    },
+    "longest-palindrome": {
+      "personalDifficulty": "easy",
+      "box": 1,
+      "due": "2027-01-03",
+      "attempts": [
+        {
+          "date": "2027-01-01",
+          "outcome": "clean",
+          "timeSec": null,
+          "note": "- zapomnialem ze moge auto i : map_name i i.second",
+          "code": "lass Solution {\npublic:\n    int longestPalindrome(string s) {\n        unordered_map<char, int> seen;\n        for(auto i : s) {\n            seen[i]++;\n        }\n        bool addOne = false;\n        int result = 0;\n        for(auto i : seen) {\n            if(i.second % 2 != 0){\n                addOne = true;\n                result += i.second - 1;\n            } else {\n                result += i.second;\n            }\n\n        }\n        return result + (addOne == true ? 1 : 0);\n    }\n};\n//moze byc aacbb\n//moze byc aabb\n//unordered map po wszystkich\n//potem kazda pare liczymy\n//plus jak jest jeszcze jedna to dodajemy\n//czyli a a b b c d \n//2 pary czyli 4 plus 1"
+        }
+      ]
     }
   },
   "customProblems": [],
