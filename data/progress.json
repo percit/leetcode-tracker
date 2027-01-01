@@ -131,6 +131,20 @@
           "code": "class Solution {\npublic:\n    bool wordPattern(string pattern, string s) {\n        unordered_map<char, string> map_s;\n        unordered_map<string, char> map_p;\n\n        vector<string> words;\n        istringstream ss(s);\n        string word;\n        while(ss >> word) {\n            words.push_back(word);\n        }\n\n        for(int i = 0; i < pattern.size(); i++) {\n            if(map_p.count(words[i]) && map_p[words[i]] != pattern[i] || \n            map_s.count(pattern[i]) && map_s[pattern[i]] != words[i]) {\n                return false;\n            }\n            map_p[words[i]] = pattern[i];\n            map_s[pattern[i]] = words[i];\n        }\n        return true;\n    }\n};"
         }
       ]
+    },
+    "ransom-note": {
+      "personalDifficulty": "easy",
+      "box": 1,
+      "due": "2027-01-03",
+      "attempts": [
+        {
+          "date": "2027-01-01",
+          "outcome": "clean",
+          "timeSec": null,
+          "note": "",
+          "code": "class Solution {\npublic:\n    bool canConstruct(string ransomNote, string magazine) {\n        if(magazine.size() < ransomNote.size()) return false;\n        int seen[26] = {0};\n        for(auto i : magazine) {\n            seen[i - 'a']++;\n        }\n        for(int i = 0; i < ransomNote.size(); i++) {\n            seen[ransomNote[i] - 'a']--;\n            if(seen[ransomNote[i] - 'a'] < 0) return false;\n        }\n        return true;\n    }\n};"
+        }
+      ]
     }
   },
   "customProblems": [],
